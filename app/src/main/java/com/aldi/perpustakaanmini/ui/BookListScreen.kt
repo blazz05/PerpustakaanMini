@@ -1,8 +1,8 @@
 package com.aldi.perpustakaanmini.ui
 
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -10,13 +10,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.aldi.perpustakaanmini.model.Book // Sesuaikan dengan nama package kamu
+import com.aldi.perpustakaanmini.model.Book
 
 /** Stateless: state masuk sebagai parameter, aksi keluar sebagai callback. */
 @Composable
@@ -24,7 +26,9 @@ fun BookListScreen(
     books: List<Book>,
     searchQuery: String,
     favoriteIds: Set<String>,
+    onlyAvailable: Boolean,
     onQueryChange: (String) -> Unit,
+    onToggleOnlyAvailable: () -> Unit,
     onBookClick: (String) -> Unit,
     onToggleFavorite: (String) -> Unit
 ) {
@@ -40,6 +44,16 @@ fun BookListScreen(
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Checkbox(
+                checked = onlyAvailable,
+                onCheckedChange = { onToggleOnlyAvailable() }
+            )
+            Text("Hanya tersedia")
+        }
         Text("${books.size} buku ditemukan")
         if (books.isEmpty()) {
             Text("Tidak ada buku yang sesuai pencarian.")
@@ -49,10 +63,8 @@ fun BookListScreen(
                     Card(modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(12.dp)) {
                             Text(book.title, style = MaterialTheme.typography.titleMedium)
-                            Text("${book.author} • ${book.category} • stok: ${book.stock}")
-                            Button(onClick = { onBookClick(book.id) }) {
-                                Text("Lihat Detail")
-                            }
+                            Text("${book.author} ${book.category} stok: ${book.stock}")
+                            Button(onClick = { onBookClick(book.id) }) { Text("Lihat Detail") }
                             Button(onClick = { onToggleFavorite(book.id) }) {
                                 Text(if (book.id in favoriteIds) "Hapus Favorit" else "Tambah Favorit")
                             }
